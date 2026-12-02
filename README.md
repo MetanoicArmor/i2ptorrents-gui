@@ -477,7 +477,6 @@ bc1qfenneg8pt7g42f94uww3l3d7gtw6rl9dd3uslg
 ```
 
 Minimum transaction: **0.0001 BTC**.  
-Минимальная сумма: **0.0001 BTC**.
 
 Thank you / Спасибо 🙏
 
