@@ -398,12 +398,7 @@ void MainWindow::applyChrome()
                                                  {QStringLiteral("Ctrl+,"), QStringLiteral("Ctrl+S")}));
     setButtonText(reinterpret_cast<quintptr>(aboutButton_), trKey(QStringLiteral("about")));
     setPlaceholderPtr(reinterpret_cast<quintptr>(searchEdit_), trKey(QStringLiteral("search_placeholder")));
-    if (catalogSearch_ != nullptr) {
-        setPlaceholderPtr(reinterpret_cast<quintptr>(catalogSearch_),
-                          trKey(catalogKind_ == CatalogKind::Insula
-                                    ? QStringLiteral("insula_search_placeholder")
-                                    : QStringLiteral("postman_search_placeholder")));
-    }
+    updateCatalogSearchPlaceholder();
     if (catalogRefresh_ != nullptr) {
         catalogRefresh_->setToolTip(trKey(QStringLiteral("refresh")));
     }
@@ -1485,6 +1480,17 @@ void MainWindow::fillCatalogCombos()
     catalogOrder_->setCurrentIndex(orderIndex < 0 ? 0 : orderIndex);
 }
 
+void MainWindow::updateCatalogSearchPlaceholder()
+{
+    if (catalogSearch_ == nullptr) {
+        return;
+    }
+    setPlaceholderPtr(reinterpret_cast<quintptr>(catalogSearch_),
+                      trKey(catalogKind_ == CatalogKind::Insula
+                                ? QStringLiteral("insula_search_placeholder")
+                                : QStringLiteral("postman_search_placeholder")));
+}
+
 void MainWindow::showCatalog(CatalogKind kind)
 {
     const bool kindChanged = catalogKind_ != kind;
@@ -1499,6 +1505,7 @@ void MainWindow::showCatalog(CatalogKind kind)
         }
         fillCatalogCombos();
     }
+    updateCatalogSearchPlaceholder();
     if (stack_ != nullptr) {
         stack_->setCurrentIndex(1);
     }

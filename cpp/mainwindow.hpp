@@ -56,6 +56,7 @@ private:
     void showCatalog(CatalogKind kind);
     void buildCatalogPage();
     void fillCatalogCombos();
+    void updateCatalogSearchPlaceholder();
     void syncSidebarChecks();
     void spawnCatalog();
     void renderCatalog();
