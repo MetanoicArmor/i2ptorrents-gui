@@ -1,6 +1,6 @@
 cask "i2ptorrents" do
-  version "0.3.0"
-  sha256 "36067c784c6a71761787bd2dd8947bf127c0b349dcd13ed401ab49a0b1e1cf99"
+  version "0.3.1"
+  sha256 "43fe8bb089e717abf03906e5061e6697a289caa8a50203553ad2049f7d95c0bf"
 
   url "https://github.com/MetanoicArmor/i2ptorrents-gui/releases/download/v#{version}/I2PTorrents-macOS-arm64-v#{version}.zip"
   name "I2P Torrents"

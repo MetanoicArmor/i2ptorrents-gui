@@ -1,7 +1,7 @@
 # Maintainer: submit as i2ptorrents-bin on AUR (see packaging/aur/README.md)
 # Checksums: ./packaging/refresh-checksums.sh vX.Y.Z
 pkgname=i2ptorrents-bin
-pkgver=0.2.7
+pkgver=0.3.1
 pkgrel=1
 pkgdesc="Desktop GUI for the i2pd torrent client (official AppImage, binary)"
 arch=('x86_64' 'aarch64')
@@ -9,14 +9,14 @@ url="https://github.com/MetanoicArmor/i2ptorrents-gui"
 license=('BSD-3-Clause')
 depends=('hicolor-icon-theme' 'zlib' 'fuse2')
 options=('!strip')
-_icon="icon.png::${url}/releases/download/v${pkgver}/icon.png"
+_icon="icon.png::${url}/raw/v${pkgver}/icon.png"
 source_x86_64=("I2PTorrents-linux-x86_64-v${pkgver}.AppImage::${url}/releases/download/v${pkgver}/I2PTorrents-linux-x86_64-v${pkgver}.AppImage"
                "${_icon}")
 source_aarch64=("I2PTorrents-linux-aarch64-v${pkgver}.AppImage::${url}/releases/download/v${pkgver}/I2PTorrents-linux-aarch64-v${pkgver}.AppImage"
                 "${_icon}")
-sha256sums_x86_64=('0fe8f245ba99ad65debb7f4ffa7d2b5a7483f010feb3b9be0dbb419536984b2e'
+sha256sums_x86_64=('449f103778a7dc7eaca94d839a6d846b2ee6aa4e7da5c9fa992fd9ee8d5c7efa'
                    '6adbf821b884b61d6ea76fff623d42dca77e5acbc8cd0dd7efb8551fe5ee4797')
-sha256sums_aarch64=('d2ed731869afd5a57e898f7ae4e798f718931a7aa156adc762f8bc3fb887faa0'
+sha256sums_aarch64=('09c1afa9e65fb62758516779fc9194db95cc80ef40a42cc592614a685917c7f7'
                     '6adbf821b884b61d6ea76fff623d42dca77e5acbc8cd0dd7efb8551fe5ee4797')
 
 package() {
