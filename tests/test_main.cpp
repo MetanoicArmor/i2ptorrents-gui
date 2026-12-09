@@ -9,6 +9,7 @@ int runPieceMapTests(int argc, char *argv[]);
 int runI2pdTunnelsTests(int argc, char *argv[]);
 int runTorrentCreateTests(int argc, char *argv[]);
 int runPostmanCatalogTests(int argc, char *argv[]);
+int runInsulaCatalogTests(int argc, char *argv[]);
 
 int main(int argc, char *argv[])
 {
@@ -23,5 +24,6 @@ int main(int argc, char *argv[])
     status |= runI2pdTunnelsTests(argc, argv);
     status |= runTorrentCreateTests(argc, argv);
     status |= runPostmanCatalogTests(argc, argv);
+    status |= runInsulaCatalogTests(argc, argv);
     return status;
 }

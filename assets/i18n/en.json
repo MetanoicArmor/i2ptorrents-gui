@@ -234,5 +234,22 @@
   "postman_next": "Next",
   "postman_swarm": "{seeds} / {leech}",
   "postman_summary": "{count} on Postman",
-  "postman_range": "{from}–{to}"
+  "postman_range": "{from}–{to}",
+  "insula": "Insula",
+  "insula_search_placeholder": "Search Insula Occulta",
+  "insula_all": "All",
+  "insula_cat_movie": "Movies",
+  "insula_cat_tv": "TV",
+  "insula_cat_game": "Games",
+  "insula_cat_software": "Software",
+  "insula_cat_music": "Music",
+  "insula_cat_book": "Books",
+  "insula_cat_xxx": "XXX",
+  "insula_cat_other": "Other",
+  "insula_empty": "Nothing found on Insula Occulta.",
+  "insula_proxy_error": "Could not reach Insula Occulta through the I2P {kind} proxy (127.0.0.1:{port}): {error}",
+  "insula_throttled": "The I2P {kind} proxy (127.0.0.1:{port}) refused the stream (throttling). Wait a moment and refresh.",
+  "insula_summary": "{count} on Insula Occulta",
+  "insula_page": "Page {page}",
+  "insula_download_failed": "Insula Occulta did not return a torrent file."
 }

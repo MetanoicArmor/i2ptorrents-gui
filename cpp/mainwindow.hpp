@@ -1,8 +1,8 @@
 #pragma once
 
 #include "config.hpp"
+#include "insula_catalog.hpp"
 #include "models.hpp"
-#include "postman_catalog.hpp"
 #include "rpc.hpp"
 
 #include <QTimer>
@@ -39,6 +39,7 @@ private slots:
     void dispatchFilterDownloading();
     void dispatchFilterSeeding();
     void dispatchPostman();
+    void dispatchInsula();
     void pollWorker();
     void onTorrentsReady(QVector<Torrent> torrents, QString error, DhtStats dht);
     void onAddedReady(std::optional<QString> savedPath, QString error, bool magnet = false);
@@ -50,7 +51,9 @@ private:
     void applyChrome();
     void setStatus();
     void setFilter(const QString &name);
-    void showCatalog();
+    enum class CatalogKind { Postman, Insula };
+
+    void showCatalog(CatalogKind kind);
     void buildCatalogPage();
     void fillCatalogCombos();
     void syncSidebarChecks();
@@ -61,6 +64,7 @@ private:
     void addCatalogItem(const PostmanTorrent &item);
     void showAddingNotice(const QString &name);
     void startAddCatalogFile(qint64 id, const QString &name, bool rpcOnline);
+    void startAddCatalogUrl(const QString &url, const QString &name, bool rpcOnline);
     void renderCards();
     QWidget *makeCard(const Torrent &torrent);
     void spawnRefresh();
@@ -96,10 +100,14 @@ private:
     bool catalogMode_ = false;
     bool catalogBusy_ = false;
     bool catalogLoaded_ = false;
+    CatalogKind catalogKind_ = CatalogKind::Postman;
     qint64 pendingCatalogId_ = 0;
+    QString pendingCatalogUrl_;
     QString pendingCatalogName_;
     PostmanCatalog catalog_;
+    InsulaCatalog insulaCatalog_;
     PostmanQuery catalogQuery_;
+    InsulaQuery insulaQuery_;
     PostmanPage catalogPageData_;
     QString catalogError_;
 
@@ -119,6 +127,7 @@ private:
     QToolButton *refreshButton_ = nullptr;
     QLineEdit *searchEdit_ = nullptr;
     QPushButton *postmanButton_ = nullptr;
+    QPushButton *insulaButton_ = nullptr;
     QPushButton *filterButtons_[3] = {};
     quintptr scrollPtr_ = 0;
     QLineEdit *catalogSearch_ = nullptr;

@@ -20,6 +20,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QMessageBox>
+#include <QMetaType>
 #include <QProgressBar>
 #include <QPushButton>
 #include <QSignalBlocker>
@@ -161,6 +162,10 @@ MainWindow::MainWindow(QWidget *parent)
     postmanButton_->setObjectName(QStringLiteral("Filter"));
     setCheckable(postmanButton_, true);
     side->addWidget(postmanButton_);
+    insulaButton_ = new QPushButton(trKey(QStringLiteral("insula")), sidebar_);
+    insulaButton_->setObjectName(QStringLiteral("Filter"));
+    setCheckable(insulaButton_, true);
+    side->addWidget(insulaButton_);
     side->addStretch();
     aboutButton_ = new QPushButton(trKey(QStringLiteral("about")), sidebar_);
     aboutButton_->setObjectName(QStringLiteral("AboutButton"));
@@ -244,6 +249,7 @@ MainWindow::MainWindow(QWidget *parent)
     connect(filterButtons_[1], &QPushButton::clicked, this, &MainWindow::dispatchFilterDownloading);
     connect(filterButtons_[2], &QPushButton::clicked, this, &MainWindow::dispatchFilterSeeding);
     connect(postmanButton_, &QPushButton::clicked, this, &MainWindow::dispatchPostman);
+    connect(insulaButton_, &QPushButton::clicked, this, &MainWindow::dispatchInsula);
     connect(aboutButton_, &QPushButton::clicked, this, &MainWindow::dispatchAbout);
     connect(settingsButton_, &QPushButton::clicked, this, &MainWindow::dispatchSettings);
     connect(refreshButton_, &QToolButton::clicked, this, &MainWindow::dispatchRefresh);
@@ -253,20 +259,30 @@ MainWindow::MainWindow(QWidget *parent)
         if (catalogBusy_) {
             return;
         }
-        catalogQuery_.search = catalogSearch_->text().trimmed();
-        catalogQuery_.start = 0;
+        if (catalogKind_ == CatalogKind::Insula) {
+            insulaQuery_.search = catalogSearch_->text().trimmed();
+            insulaQuery_.page = 1;
+        } else {
+            catalogQuery_.search = catalogSearch_->text().trimmed();
+            catalogQuery_.start = 0;
+        }
         spawnCatalog();
     });
     connect(catalogCategory_, &QComboBox::currentIndexChanged, this, [this](int) {
         if (catalogBusy_) {
             return;
         }
-        catalogQuery_.category = catalogCategory_->currentData().toInt();
-        catalogQuery_.start = 0;
+        if (catalogKind_ == CatalogKind::Insula) {
+            insulaQuery_.category = catalogCategory_->currentData().toString();
+            insulaQuery_.page = 1;
+        } else {
+            catalogQuery_.category = catalogCategory_->currentData().toInt();
+            catalogQuery_.start = 0;
+        }
         spawnCatalog();
     });
     connect(catalogOrder_, &QComboBox::currentIndexChanged, this, [this](int) {
-        if (catalogBusy_) {
+        if (catalogBusy_ || catalogKind_ == CatalogKind::Insula) {
             return;
         }
         catalogQuery_.orderBy = catalogOrder_->currentData().toInt();
@@ -282,14 +298,22 @@ MainWindow::MainWindow(QWidget *parent)
         if (catalogPageData_.prevStart < 0) {
             return;
         }
-        catalogQuery_.start = catalogPageData_.prevStart;
+        if (catalogKind_ == CatalogKind::Insula) {
+            insulaQuery_.page = catalogPageData_.prevStart;
+        } else {
+            catalogQuery_.start = catalogPageData_.prevStart;
+        }
         spawnCatalog();
     });
     connect(catalogNextButton_, &QPushButton::clicked, this, [this]() {
         if (catalogPageData_.nextStart < 0) {
             return;
         }
-        catalogQuery_.start = catalogPageData_.nextStart;
+        if (catalogKind_ == CatalogKind::Insula) {
+            insulaQuery_.page = catalogPageData_.nextStart;
+        } else {
+            catalogQuery_.start = catalogPageData_.nextStart;
+        }
         spawnCatalog();
     });
 
@@ -355,6 +379,9 @@ void MainWindow::applyChrome()
     if (postmanButton_ != nullptr) {
         setButtonText(reinterpret_cast<quintptr>(postmanButton_), trKey(QStringLiteral("postman")));
     }
+    if (insulaButton_ != nullptr) {
+        setButtonText(reinterpret_cast<quintptr>(insulaButton_), trKey(QStringLiteral("insula")));
+    }
     fillCatalogCombos();
     setButtonText(reinterpret_cast<quintptr>(filterButtons_[0]), trKey(QStringLiteral("filter_all")));
     setButtonText(reinterpret_cast<quintptr>(filterButtons_[1]), trKey(QStringLiteral("filter_downloading")));
@@ -373,7 +400,9 @@ void MainWindow::applyChrome()
     setPlaceholderPtr(reinterpret_cast<quintptr>(searchEdit_), trKey(QStringLiteral("search_placeholder")));
     if (catalogSearch_ != nullptr) {
         setPlaceholderPtr(reinterpret_cast<quintptr>(catalogSearch_),
-                          trKey(QStringLiteral("postman_search_placeholder")));
+                          trKey(catalogKind_ == CatalogKind::Insula
+                                    ? QStringLiteral("insula_search_placeholder")
+                                    : QStringLiteral("postman_search_placeholder")));
     }
     if (catalogRefresh_ != nullptr) {
         catalogRefresh_->setToolTip(trKey(QStringLiteral("refresh")));
@@ -467,7 +496,12 @@ void MainWindow::syncSidebarChecks()
         setChecked(reinterpret_cast<quintptr>(filterButtons_[index]), !catalogMode_ && keys[index] == filter_);
     }
     if (postmanButton_ != nullptr) {
-        setChecked(reinterpret_cast<quintptr>(postmanButton_), catalogMode_);
+        setChecked(reinterpret_cast<quintptr>(postmanButton_),
+                   catalogMode_ && catalogKind_ == CatalogKind::Postman);
+    }
+    if (insulaButton_ != nullptr) {
+        setChecked(reinterpret_cast<quintptr>(insulaButton_),
+                   catalogMode_ && catalogKind_ == CatalogKind::Insula);
     }
 }
 
@@ -1216,7 +1250,12 @@ void MainWindow::dispatchFilterSeeding()
 
 void MainWindow::dispatchPostman()
 {
-    showCatalog();
+    showCatalog(CatalogKind::Postman);
+}
+
+void MainWindow::dispatchInsula()
+{
+    showCatalog(CatalogKind::Insula);
 }
 
 void MainWindow::pollWorker()
@@ -1259,6 +1298,7 @@ void MainWindow::onAddedReady(std::optional<QString> savedPath, QString error, b
     adding_ = false;
     if (error.isEmpty()) {
         pendingCatalogId_ = 0;
+        pendingCatalogUrl_.clear();
         pendingCatalogName_.clear();
         if (savedPath.has_value()) {
             QMessageBox::information(this,
@@ -1272,15 +1312,22 @@ void MainWindow::onAddedReady(std::optional<QString> savedPath, QString error, b
         spawnRefresh();
         return;
     }
-    if (magnet && rpcMagnetUnsupported(error) && pendingCatalogId_ > 0) {
+    if (magnet && rpcMagnetUnsupported(error) && (pendingCatalogId_ > 0 || !pendingCatalogUrl_.isEmpty())) {
         const qint64 id = pendingCatalogId_;
+        const QString url = pendingCatalogUrl_;
         const QString name = pendingCatalogName_;
         pendingCatalogId_ = 0;
+        pendingCatalogUrl_.clear();
         pendingCatalogName_.clear();
-        startAddCatalogFile(id, name, true);
+        if (id > 0) {
+            startAddCatalogFile(id, name, true);
+        } else {
+            startAddCatalogUrl(url, name, true);
+        }
         return;
     }
     pendingCatalogId_ = 0;
+    pendingCatalogUrl_.clear();
     pendingCatalogName_.clear();
     const QString text =
         magnet && rpcMagnetUnsupported(error) ? trKey(QStringLiteral("add_magnet_unsupported")) : error;
@@ -1398,13 +1445,31 @@ void MainWindow::fillCatalogCombos()
     if (catalogCategory_ == nullptr || catalogOrder_ == nullptr) {
         return;
     }
-    const int category = catalogCategory_->count() == 0 ? catalogQuery_.category
-                                                        : catalogCategory_->currentData().toInt();
+    const QVariant currentCategory = catalogCategory_->currentData();
     const int order =
         catalogOrder_->count() == 0 ? catalogQuery_.orderBy : catalogOrder_->currentData().toInt();
     const QSignalBlocker blockCategory(catalogCategory_);
     const QSignalBlocker blockOrder(catalogOrder_);
     catalogCategory_->clear();
+    if (catalogKind_ == CatalogKind::Insula) {
+        catalogOrder_->setVisible(false);
+        QString category = insulaQuery_.category;
+        if (currentCategory.metaType() == QMetaType::fromType<QString>()) {
+            category = currentCategory.toString();
+        }
+        for (const InsulaCategory &item : insulaCategories()) {
+            catalogCategory_->addItem(trKey(QString::fromUtf8(item.labelKey)),
+                                      QString::fromUtf8(item.slug));
+        }
+        const int categoryIndex = catalogCategory_->findData(category);
+        catalogCategory_->setCurrentIndex(categoryIndex < 0 ? 0 : categoryIndex);
+        return;
+    }
+    catalogOrder_->setVisible(true);
+    int category = catalogQuery_.category;
+    if (currentCategory.metaType() == QMetaType::fromType<int>()) {
+        category = currentCategory.toInt();
+    }
     for (const PostmanCategory &item : postmanCategories()) {
         const QString label = item.labelKey != nullptr ? trKey(QString::fromUtf8(item.labelKey))
                                                        : QString::fromUtf8(item.label);
@@ -1420,9 +1485,20 @@ void MainWindow::fillCatalogCombos()
     catalogOrder_->setCurrentIndex(orderIndex < 0 ? 0 : orderIndex);
 }
 
-void MainWindow::showCatalog()
+void MainWindow::showCatalog(CatalogKind kind)
 {
+    const bool kindChanged = catalogKind_ != kind;
+    catalogKind_ = kind;
     catalogMode_ = true;
+    if (kindChanged) {
+        catalogLoaded_ = false;
+        catalogError_.clear();
+        catalogPageData_ = {};
+        if (catalogSearch_ != nullptr) {
+            catalogSearch_->setText(kind == CatalogKind::Insula ? insulaQuery_.search : catalogQuery_.search);
+        }
+        fillCatalogCombos();
+    }
     if (stack_ != nullptr) {
         stack_->setCurrentIndex(1);
     }
@@ -1441,13 +1517,16 @@ void MainWindow::spawnCatalog()
     catalogBusy_ = true;
     catalogError_.clear();
     renderCatalog();
+    const CatalogKind kind = catalogKind_;
     const PostmanQuery query = catalogQuery_;
+    const InsulaQuery insulaQuery = insulaQuery_;
     const PostmanProxy proxy = catalogProxy(settings_);
     const QString lang = language();
-    QThread *thread = QThread::create([this, query, proxy, lang]() {
+    QThread *thread = QThread::create([this, kind, query, insulaQuery, proxy, lang]() {
         setLanguage(lang);
         QString error;
-        const PostmanPage page = catalog_.fetch(query, proxy, &error);
+        const PostmanPage page = kind == CatalogKind::Insula ? insulaCatalog_.fetch(insulaQuery, proxy, &error)
+                                                             : catalog_.fetch(query, proxy, &error);
         QMetaObject::invokeMethod(
             this, [this, page, error]() { onCatalogReady(page, error); }, Qt::QueuedConnection);
     });
@@ -1488,7 +1567,8 @@ void MainWindow::renderCatalog()
     } else if (!catalogError_.isEmpty()) {
         status = catalogError_;
     } else {
-        status = trArgs(QStringLiteral("postman_summary"),
+        status = trArgs(catalogKind_ == CatalogKind::Insula ? QStringLiteral("insula_summary")
+                                                            : QStringLiteral("postman_summary"),
                         {{QStringLiteral("count"), QString::number(catalogPageData_.rows.size())}});
     }
     if (!adding_) {
@@ -1501,7 +1581,10 @@ void MainWindow::renderCatalog()
     }
 
     QString range = QStringLiteral("—");
-    if (!catalogPageData_.rows.isEmpty()) {
+    if (catalogPageData_.pageNumber > 0) {
+        range = trArgs(QStringLiteral("insula_page"),
+                       {{QStringLiteral("page"), QString::number(catalogPageData_.pageNumber)}});
+    } else if (!catalogPageData_.rows.isEmpty()) {
         range = trArgs(QStringLiteral("postman_range"),
                        {{QStringLiteral("from"), QString::number(catalogPageData_.start + 1)},
                         {QStringLiteral("to"),
@@ -1516,7 +1599,9 @@ void MainWindow::renderCatalog()
     if (catalogPageData_.rows.isEmpty()) {
         const QString text = !catalogError_.isEmpty() ? catalogError_
                              : busy                   ? trKey(QStringLiteral("postman_loading"))
-                                                      : trKey(QStringLiteral("postman_empty"));
+                             : catalogKind_ == CatalogKind::Insula
+                                 ? trKey(QStringLiteral("insula_empty"))
+                                 : trKey(QStringLiteral("postman_empty"));
         auto *empty = new QLabel(text, cards);
         empty->setObjectName(QStringLiteral("Secondary"));
         empty->setWordWrap(true);
@@ -1583,6 +1668,10 @@ QWidget *MainWindow::makeCatalogCard(const PostmanTorrent &item)
     actionRow->addWidget(add);
     root->addWidget(actions);
     connect(open, &QPushButton::clicked, this, [item]() {
+        if (!item.pageUrl.isEmpty()) {
+            QDesktopServices::openUrl(QUrl(item.pageUrl));
+            return;
+        }
         if (item.id > 0) {
             QUrl url(QString::fromLatin1(POSTMAN_ORIGIN) + QStringLiteral("index.php"));
             url.setQuery(QStringLiteral("view=TorrentDetail&id=%1").arg(item.id));
@@ -1609,12 +1698,17 @@ void MainWindow::addCatalogItem(const PostmanTorrent &item)
             startAddCatalogFile(item.id, item.name, false);
             return;
         }
+        if (!item.torrentUrl.isEmpty()) {
+            startAddCatalogUrl(item.torrentUrl, item.name, false);
+            return;
+        }
         QMessageBox::warning(this,
                              trKey(QStringLiteral("add_magnet_title")),
                              parseError.isEmpty() ? trKey(QStringLiteral("add_magnet_needs_rpc")) : parseError);
         return;
     }
     pendingCatalogId_ = item.id;
+    pendingCatalogUrl_ = item.torrentUrl;
     pendingCatalogName_ = item.name;
     startAddMagnet(item.magnet);
 }
@@ -1654,6 +1748,43 @@ void MainWindow::startAddCatalogFile(qint64 id, const QString &name, bool rpcOnl
                     QMessageBox::warning(this,
                                          trKey(QStringLiteral("add_failed")),
                                          error.isEmpty() ? trKey(QStringLiteral("postman_download_failed")) : error);
+                    if (catalogMode_) {
+                        renderCatalog();
+                    }
+                    return;
+                }
+                statusMode_ = rpcOnline ? QStringLiteral("online") : QStringLiteral("offline");
+                startAddMetainfo(bytes, torrentFileName(name));
+            },
+            Qt::QueuedConnection);
+    });
+    connect(thread, &QThread::finished, thread, &QObject::deleteLater);
+    thread->start();
+}
+
+void MainWindow::startAddCatalogUrl(const QString &url, const QString &name, bool rpcOnline)
+{
+    if (adding_ || url.isEmpty()) {
+        return;
+    }
+    adding_ = true;
+    statusMode_ = QStringLiteral("copying");
+    setStatus();
+    showAddingNotice(name);
+    const QString lang = language();
+    const PostmanProxy proxy = catalogProxy(settings_);
+    QThread *thread = QThread::create([this, url, name, rpcOnline, lang, proxy]() {
+        setLanguage(lang);
+        QString error;
+        const QByteArray bytes = insulaCatalog_.downloadTorrent(url, proxy, &error);
+        QMetaObject::invokeMethod(
+            this,
+            [this, bytes, error, name, rpcOnline]() {
+                adding_ = false;
+                if (bytes.isEmpty() || !error.isEmpty()) {
+                    QMessageBox::warning(this,
+                                         trKey(QStringLiteral("add_failed")),
+                                         error.isEmpty() ? trKey(QStringLiteral("insula_download_failed")) : error);
                     if (catalogMode_) {
                         renderCatalog();
                     }

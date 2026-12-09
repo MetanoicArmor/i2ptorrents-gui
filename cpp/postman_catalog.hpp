@@ -30,6 +30,8 @@ struct PostmanTorrent {
     QString added;
     QString magnet;
     QString summary;
+    QString pageUrl;
+    QString torrentUrl;
 };
 
 struct PostmanPage {
@@ -38,6 +40,7 @@ struct PostmanPage {
     int limit = 40;
     int nextStart = -1;
     int prevStart = -1;
+    int pageNumber = 0;
 };
 
 struct PostmanCategory {

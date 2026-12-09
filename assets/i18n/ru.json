@@ -234,5 +234,22 @@
   "postman_next": "Далее",
   "postman_swarm": "{seeds} / {leech}",
   "postman_summary": "{count} на Postman",
-  "postman_range": "{from}–{to}"
+  "postman_range": "{from}–{to}",
+  "insula": "Insula",
+  "insula_search_placeholder": "Поиск на Insula Occulta",
+  "insula_all": "Все",
+  "insula_cat_movie": "Фильмы",
+  "insula_cat_tv": "Сериалы",
+  "insula_cat_game": "Игры",
+  "insula_cat_software": "Программы",
+  "insula_cat_music": "Музыка",
+  "insula_cat_book": "Книги",
+  "insula_cat_xxx": "XXX",
+  "insula_cat_other": "Другое",
+  "insula_empty": "На Insula Occulta ничего не найдено.",
+  "insula_proxy_error": "Не удалось открыть Insula Occulta через {kind}-прокси I2P (127.0.0.1:{port}): {error}",
+  "insula_throttled": "I2P {kind}-прокси (127.0.0.1:{port}) не открыл поток (throttling). Подождите немного и обновите каталог.",
+  "insula_summary": "{count} на Insula Occulta",
+  "insula_page": "Стр. {page}",
+  "insula_download_failed": "Insula Occulta не вернула torrent-файл."
 }

@@ -252,6 +252,7 @@ Push a version tag matching `VERSION`, or run **Actions → Release → Run work
 - search, filters, language (English / Русский), theme;
 - automatic refresh and connection diagnostics;
 - **Postman** catalog for [tracker2.postman.i2p](http://tracker2.postman.i2p/): search, categories, sort, paging, and **Add** (magnet, or a `.torrent` if the daemon rejects magnets);
+- **Insula Occulta** catalog for [insulaocculta.i2p](http://insulaocculta.i2p/): search, categories, paging, and **Add**. The tracker itself is [tracker.insulaocculta.i2p](http://tracker.insulaocculta.i2p/) (announce `/a`, stats only);
 - catalog proxy in Settings: **HTTP** (usually port 4444) or **SOCKS5** (usually port 4447).
 
 ### i2pd RPC limits
@@ -454,6 +455,7 @@ ctest --test-dir build --output-on-failure
 - поиск, фильтры, язык, тема;
 - автообновление и диагностика соединения;
 - каталог **Postman** для [tracker2.postman.i2p](http://tracker2.postman.i2p/): поиск, категории, сортировка, страницы и **Добавить** (магнит, либо `.torrent`, если демон не принимает магниты);
+- каталог **Insula Occulta** для [insulaocculta.i2p](http://insulaocculta.i2p/): поиск, категории, страницы и **Добавить**. Сам трекер — [tracker.insulaocculta.i2p](http://tracker.insulaocculta.i2p/) (анонс `/a`, на сайте только статистика);
 - прокси каталога в настройках: **HTTP** (обычно порт 4444) или **SOCKS5** (обычно порт 4447).
 
 ### Ограничения i2pd RPC
